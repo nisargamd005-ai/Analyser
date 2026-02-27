@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Soil Nutrient Analyzer</title>
+
+<!-- Fonts & Animations -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+}
+.bg {
+  min-height: 100vh;
+  background: linear-gradient(120deg,#dff7e6,#bfe9f8);
+  padding: 30px;
+}
+.card {
+  background: white;
+  max-width: 900px;
+  margin: auto;
+  padding: 25px;
+  border-radius: 16px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+.hidden { display: none; }
+button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.btn-green { background:#2b9348; color:white; }
+.btn-blue { background:#0077b6; color:white; }
+.btn-orange { background:#f48c06; color:white; }
+input {
+  width: 100%;
+  padding: 8px;
+  margin: 6px 0;
+}
+.stat {
+  background:#f1fdf4;
+  padding:10px;
+  border-radius:10px;
+  text-align:center;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 10px;
+}
+</style>
+</head>
+
+<body>
+<div class="bg">
+
+<!-- WELCOME -->
+<div id="welcome" class="card animate__animated animate__fadeInUp">
+  <h2>🌾 Soil Nutrient Analyzer</h2>
+  <p>Analyze soil NPK & pH and get crop recommendations</p>
+  <button class="btn-green" onclick="showLogin()">Login</button>
+  <button class="btn-blue" onclick="showRegister()">Register</button>
+</div>
+
+<!-- LOGIN -->
+<div id="login" class="card hidden animate__animated">
+  <h3>🔐 Login</h3>
+  <input placeholder="Username">
+  <input type="password" placeholder="Password">
+  <button class="btn-green" onclick="showMain()">Login</button>
+  <button onclick="back()">⬅ Back</button>
+</div>
+
+<!-- REGISTER -->
+<div id="register" class="card hidden animate__animated">
+  <h3>📝 Register</h3>
+  <input placeholder="Username">
+  <input type="password" placeholder="Password">
+  <button class="btn-blue" onclick="showMain()">Register</button>
+  <button onclick="back()">⬅ Back</button>
+</div>
+
+<!-- MAIN -->
+<div id="main" class="card hidden animate__animated animate__fadeIn">
+  <h3>🌱 Soil Analysis Dashboard</h3>
+
+  <label>Nitrogen (ppm)</label>
+  <input id="n" type="number" value="300">
+
+  <label>Phosphorus (ppm)</label>
+  <input id="p" type="number" value="20">
+
+  <label>Potassium (ppm)</label>
+  <input id="k" type="number" value="200">
+
+  <label>pH</label>
+  <input id="ph" type="number" step="0.1" value="6.5">
+
+  <br><br>
+  <button class="btn-orange" onclick="analyze()">Analyze</button>
+  <button onclick="logout()">Logout</button>
+
+  <hr>
+
+  <div class="grid">
+    <div class="stat">N: <span id="sn">-</span></div>
+    <div class="stat">P: <span id="sp">-</span></div>
+    <div class="stat">K: <span id="sk">-</span></div>
+  </div>
+
+  <canvas id="chart" height="120"></canvas>
+
+  <h4>Analysis Summary</h4>
+  <p id="summary">-</p>
+
+  <h4>Crop Recommendation</h4>
+  <p id="crop">-</p>
+</div>
+
+</div>
+
+<script>
+let chart;
+
+function showLogin(){
+  hideAll(); login.classList.remove("hidden");
+}
+function showRegister(){
+  hideAll(); register.classList.remove("hidden");
+}
+function showMain(){
+  hideAll(); main.classList.remove("hidden");
+}
+function back(){ hideAll(); welcome.classList.remove("hidden"); }
+function logout(){ back(); }
+
+function hideAll(){
+  welcome.classList.add("hidden");
+  login.classList.add("hidden");
+  register.classList.add("hidden");
+  main.classList.add("hidden");
+}
+
+function analyze(){
+  let n = +document.getElementById("n").value;
+  let p = +document.getElementById("p").value;
+  let k = +document.getElementById("k").value;
+  let ph = +document.getElementById("ph").value;
+
+  sn.innerText = n;
+  sp.innerText = p;
+  sk.innerText = k;
+
+  let issues = [];
+  if(n < 200) issues.push("Low Nitrogen");
+  if(p < 15) issues.push("Low Phosphorus");
+  if(k < 150) issues.push("Low Potassium");
+  if(ph < 6) issues.push("Acidic Soil");
+
+  summary.innerText = issues.length ? issues.join(", ") : "Healthy Soil";
+  crop.innerText = issues.length ?
+    "Apply fertilizers and suitable crops like Paddy, Maize" :
+    "Good for Ragi, Millets, Vegetables";
+
+  if(chart) chart.destroy();
+  chart = new Chart(document.getElementById("chart"), {
+    type: "bar",
+    data: {
+      labels: ["Nitrogen","Phosphorus","Potassium","pH"],
+      datasets: [{
+        data: [n,p,k,ph]
+      }]
+    }
+  });
+}
+</script>
+</body>
+</html>
